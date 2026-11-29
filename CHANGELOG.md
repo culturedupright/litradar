@@ -15,7 +15,7 @@
 - 候选卡片 meta 行与「采用」标签改为 `g.short || g.type_label`：有简称显示简称，没有才显示类型，不再两者并排重复
 
 ### Notes
-- 本次只发源码包（wheel / sdist）；Windows 一键安装器、引擎 EXE 与 DSH 插件包仍为 0.13.0，功能上不受影响
+- 已重新打包 Windows 安装器 `LitRadar-Setup-0.14.0.exe`、引擎 EXE、源码包与 DSH 插件包，并发布 GitHub Release `v0.14.0`
 - `local_store.STORE_VERSION` 是数据存储格式版本，不随应用版本变动，仍为 0.13.0
 
 ## [0.13.0] - 2026-11-23
