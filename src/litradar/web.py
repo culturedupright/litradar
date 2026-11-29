@@ -414,7 +414,8 @@ function loadLocalStats(){
   fetch("/api/groups/local/stats").then(r=>r.json()).then(apply).catch(()=>{});
 }
 function downloadLocalTemplate(){
-  const csv="名称,简称,别名,单位,院系,负责人,方向,来源,核验日期,备注\\n草地微生物研究中心,草微中心,草地微生物中心,兰州大学,草地农业科技学院,南志标,草地土壤微生物;植物微生物,http://cgm.lzu.edu.cn/index.htm,2026-11-22,\\n";
+  const csv="编号,名称,简称,别名,英文名,类型,单位,院系,省份,上级单元,负责人,副主任,首席科学家,成员,研究方向,平台名称,平台层级,来源,核验日期,备注\\n"
+    +",示例研究所,示例所,示例研究所；示例中心,Example Institute,研究所,示例大学,示例学院,甘肃,示例大学,,,,,方向示例一；方向示例二,示例重点实验室,省部级重点实验室/平台,https://example.edu.cn/institute,2026-11-22,整行仅为示例，导入前请删除\\n";
   const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="litradar-local-units-template.csv";a.click();URL.revokeObjectURL(a.href);
@@ -473,7 +474,7 @@ function loadSuggestions(key){
              g.leader?("负责人 "+g.leader):"档案未列负责人",
              (g.directions||[]).slice(0,2).join("；"),g.verified?("核验 "+g.verified):""];
         return {
-          html:'<b>'+esc(g.name)+'</b><span class="pick">'+esc(g.short||"")+' · 采用</span>'+
+          html:'<b>'+esc(g.name)+'</b><span class="pick">'+esc(g.short||g.type_label||"")+' · 采用</span>'+
             '<div class="meta">'+esc(meta.filter(Boolean).join(" · "))+'</div>',
           click:()=>selectGroup(g)
         };
@@ -607,7 +608,7 @@ function renderGroup(g){
   const src=g.source_label||"公开记录";
   const img=g.image?('<img class="orglogo" src="'+esc(g.image)+'" alt="">'):"";
   let html='<div class="match">'+img+'<b>研究单元档案 · '+esc(g.name)+'</b>'+
-    '<div class="meta">'+esc([g.short,g.type_label,src,g.unit,g.department,g.country_name||g.country].filter(Boolean).join(" · "))+'</div>'+
+    '<div class="meta">'+esc([g.short||g.type_label,src,g.unit,g.department,g.country_name||g.country].filter(Boolean).join(" · "))+'</div>'+
     '<div class="meta">负责人：'+esc(g.leader||"公开记录未提供")+'</div>'+
     '<div class="meta">研究方向：'+esc(dirs.length?dirs.join("；"):"公开记录未提供，需按官网核对")+'</div>'+
     '<div class="meta">平台：'+esc(g.platform||"公开记录未提供")+'</div>'+

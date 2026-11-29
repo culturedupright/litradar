@@ -48,15 +48,58 @@ def _seed_units() -> list[dict[str, Any]]:
     return _normalize_many(rows)
 
 
+def _norm_platform_level(value: str) -> str:
+    """把人写的平台层级收成四档，避免“省级重点实验室”这类写法丢掉档位。
+
+    只做归并，不做补全：认不出来就原样保留，让界面显示原文。
+    """
+    s = str(value or "").strip()
+    if not s:
+        return ""
+    if "全国重点实验室" in s:
+        return "全国重点实验室"
+    if s.startswith("国家") or "国家级" in s or "国家重点实验室" in s:
+        return "国家级平台/重点实验室"
+    if any(k in s for k in ("省部", "省级", "部级", "重点实验室", "工程中心",
+                            "工程技术研究中心", "协同创新中心", "野外站", "观测站")):
+        return "省部级重点实验室/平台"
+    if any(k in s for k in ("学院", "系", "教研室", "普通高校", "实验室（院系）")):
+        return "普通高校院系"
+    return s
+
+
+def _clean_aliases(name: str, aliases: Any) -> list[str]:
+    """别名只收“异名”，不收全称的片段。
+
+    判定：凡是全称的连续子串（如“草地微生物”之于“草地微生物研究中心”），
+    本质是缩略写法，应当填“简称”列，留在别名里只会让检索词表变脏。
+    上限 3 条：够覆盖旧名、英文缩写、口语叫法。
+    """
+    full = str(name or "").strip()
+    out: list[str] = []
+    for raw in aliases or []:
+        text = str(raw).strip()
+        if not text or text == full:
+            continue
+        if full and text in full:
+            continue
+        if text in out:
+            continue
+        out.append(text)
+    return out[:3]
+
+
 def _normalize_unit(row: dict[str, Any]) -> dict[str, Any]:
     item = dict(row)
     item["id"] = str(item.get("id") or "").strip()
     item["name"] = str(item.get("name") or "").strip()
     item["short"] = str(item.get("short") or "").strip()
+    if item["short"] == item["name"]:
+        item["short"] = ""
     aliases = item.get("aliases") or []
     if isinstance(aliases, str):
         aliases = re.split(r"[;；,，、|]", aliases)
-    item["aliases"] = [str(x).strip() for x in aliases if str(x).strip()][:12]
+    item["aliases"] = _clean_aliases(item["name"], [str(x).strip() for x in aliases])
     item["type"] = str(item.get("type") or "research_unit").strip()
     item["type_label"] = str(item.get("type_label") or "研究单元").strip()
     item["unit"] = str(item.get("unit") or item.get("institution") or "").strip()
@@ -76,6 +119,10 @@ def _normalize_unit(row: dict[str, Any]) -> dict[str, Any]:
             value = [x.strip() for x in re.split(r"[;；,，、]", value) if x.strip()]
         item[key] = [str(x) for x in (value or []) if str(x).strip()]
     item["note"] = str(item.get("note") or "").strip()
+    item["platform"] = str(item.get("platform") or "").strip()
+    item["platform_level"] = _norm_platform_level(item.get("platform_level"))
+    item["name_en"] = str(item.get("name_en") or "").strip()
+    item["parent_name"] = str(item.get("parent_name") or "").strip()
     item["line"] = "local"
     return item
 
@@ -303,13 +350,20 @@ def stats() -> dict[str, Any]:
 _FIELD_MAP = {
     "id": "id", "编号": "id", "名称": "name", "研究群": "name", "研究单元": "name",
     "name": "name", "简称": "short", "short": "short", "别名": "aliases", "aliases": "aliases",
+    "英文名": "name_en", "英文": "name_en", "name_en": "name_en",
     "类型": "type_label", "type": "type", "type_label": "type_label",
     "单位": "unit", "学校": "unit", "机构": "unit", "unit": "unit",
     "院系": "department", "学院": "department", "department": "department",
+    "上级单元": "parent_name", "上级": "parent_name", "parent": "parent_name",
+    "parent_name": "parent_name",
     "负责人": "leader", "leader": "leader", "副主任": "deputy_leaders",
-    "成员": "members", "members": "members", "方向": "directions", "directions": "directions",
-    "平台": "platform", "platform": "platform", "平台层级": "platform_level",
-    "来源": "source", "source": "source", "核验日期": "verified", "verified": "verified",
+    "首席科学家": "chief_scientist", "首席": "chief_scientist",
+    "成员": "members", "members": "members", "方向": "directions",
+    "研究方向": "directions", "directions": "directions",
+    "平台": "platform", "平台名称": "platform", "platform": "platform",
+    "平台层级": "platform_level", "platform_level": "platform_level",
+    "来源": "source", "source": "source", "官网": "source", "网址": "source",
+    "链接": "source", "核验日期": "verified", "verified": "verified",
     "备注": "note", "note": "note", "省份": "region", "region": "region",
 }
 
