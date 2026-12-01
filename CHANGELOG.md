@@ -3,6 +3,15 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.15.1] - 2026-12-01
+
+### Fixed
+- 引擎查找顺序改为“环境变量 → 包内引擎 → 旧安装器配置 → 旧安装目录”。此前 `%USERPROFILE%\.litradar-suite\config.json` 里残留的旧版引擎路径会顶掉包内引擎，导致插件装的是 0.15.x 却仍跑 0.13 的引擎
+- 引擎构建补回 `litradar` 包（此前清理 `egg-info` 后 editable 安装失效，打出的 exe 启动即报 `No module named 'litradar.cli'`）
+
+### Removed
+- 安装器遗留的 `%USERPROFILE%\.litradar-suite\` 配置目录
+
 ## [0.15.0] - 2026-12-01
 
 ### Added

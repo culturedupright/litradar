@@ -1,6 +1,6 @@
 {
   "name": "litradar-dsh-plugin",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "题眼 LitRadar：在 DeepSeek Harness 左侧栏挂载文献雷达面板，自动拉起本地引擎，按四套规范直出开题报告 Word",
   "type": "module",
   "main": "lib/index.js",

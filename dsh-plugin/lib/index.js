@@ -57,12 +57,12 @@ function pythonPath() {
   return "python";
 }
 
-/** 引擎可执行文件：环境变量 → 安装器配置 → 包内 engine（市场安装走这条）→ 旧安装目录。 */
+/** 引擎可执行文件：环境变量 → 包内 engine（装插件就走这条）→ 安装器配置（旧版遗留）→ 旧安装目录。 */
 function engineExecutable() {
   const candidates = [
     process.env.LITRADAR_ENGINE_EXE,
-    config.engine_exe,
     path.join(PKG_ROOT, "engine", "litradar-engine.exe"),
+    config.engine_exe,
     path.join(os.homedir(), "LitRadar", "litradar-engine.exe"),
   ].filter(Boolean);
   for (const candidate of candidates) {
