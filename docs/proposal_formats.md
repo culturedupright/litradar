@@ -71,4 +71,4 @@ litradar run --direction "研究方向" --proposal-mode intl
 litradar run --direction "研究方向" --proposal-mode intl --preview-docx
 ```
 
-页面“报告结构”下拉框对应 `proposal_mode`；勾选“生成预览 Word（非正式排版）”才生成 `proposal.preview.docx`。
+页面“报告结构”下拉框对应 `proposal_mode`；“开题报告 Word 排版”对应 `docx_style`（`a` GB/T 7713.2 / `b` 学位论文 / `c` 开题报告 / `d` 国际 proposal / `none` 不出 Word），产出 `开题报告.docx`，不再生成预览版。

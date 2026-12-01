@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html as _html
 import json
 import threading
 import time
@@ -18,6 +19,23 @@ from .sources import search_all
 
 TASKS: dict[str, dict] = {}
 LOCK = threading.Lock()
+
+_VIEW_PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>%s · 题眼 LitRadar</title>
+<style>
+html,body{margin:0;background:#f6f7f9;color:#14181d}
+.bar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid rgba(0,0,0,.10);font:13px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+.bar b{font-weight:600}
+.bar .sp{flex:1}
+.bar button{border:1px solid rgba(0,0,0,.16);background:#fff;border-radius:6px;padding:4px 12px;font:inherit;cursor:pointer}
+.bar button:hover{background:#f1f3f5}
+.doc{max-width:900px;margin:22px auto 60px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:34px 40px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:15px/1.85 "Songti SC",SimSun,"Microsoft YaHei",serif}
+</style></head><body>
+<div class="bar"><b>%s</b><span class="sp"></span><button onclick="closeSelf()">关闭</button></div>
+<div class="doc"><pre>%s</pre></div>
+<script>function closeSelf(){window.close();setTimeout(function(){document.querySelector('.bar b').textContent='可以直接关闭这个标签页';},150);}</script>
+</body></html>"""
 
 
 def _derive_team(payload: dict) -> tuple[dict, dict, str]:
@@ -184,7 +202,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </select></div>
   <div class="field"><label>模型（读取自 DSH）</label><select id="model"><option value="">正在读取 DSH 模型…</option></select></div>
 </div>
-<div class="actions"><button id="run">开始分析</button><label class="hint" style="margin-left:10px"><input id="preview_docx" type="checkbox" style="width:auto;margin-right:5px">生成预览 Word（非正式排版）</label><span class="hint">全程自动跑：检索 → 抓全文 → 抽卡片 → 聚合 → 出简报</span></div>
+<div class="field"><label>开题报告 Word 排版</label><select id="docx_style">
+    <option value="c" selected>开题报告式（小四宋体，中文层级）</option>
+    <option value="b">学位论文式（封面 + 页眉页码，左侧装订）</option>
+    <option value="a">GB/T 7713.2 学术论文式（五号宋体，三线表）</option>
+    <option value="d">国际 Proposal 式（Times New Roman）</option>
+    <option value="none">不出 Word，只要 Markdown</option>
+  </select></div>
+</div>
+<div class="actions"><button id="run">开始分析</button><span class="hint">全程自动跑：检索 → 抓全文 → 抽卡片 → 聚合 → 出简报与正式 Word</span></div>
 </div>
 
 <div class="panel">
@@ -227,10 +253,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <div class="panel" id="result" style="display:none">
   <div class="step"><span id="meta"></span>
-    <span><a id="dlreport" href="#" style="color:var(--accent)">证据简报.md</a>
-    <a id="dlproposal" href="#" style="color:var(--accent);margin-left:12px">开题报告.md</a>
-    <a id="dlmeta" href="#" style="color:var(--accent);margin-left:12px">交接元数据.json</a>
-    <a id="dldocx" href="#" style="color:var(--accent);margin-left:12px">预览 Word</a></span></div>
+    <span><a id="dlreport" href="#" onclick="return popupLink(this)" style="color:var(--accent)">证据简报</a>
+    <a id="dlproposal" href="#" onclick="return popupLink(this)" style="color:var(--accent);margin-left:12px">开题报告</a>
+    <a id="dlmeta" href="#" onclick="return popupLink(this)" style="color:var(--accent);margin-left:12px">交接元数据</a>
+    <a id="dldocx" href="#" target="_blank" rel="noopener" style="color:var(--accent);margin-left:12px">开题报告 Word</a></span></div>
   <div class="tabs" id="tabs"></div>
   <div class="md" id="md"></div>
 </div>
@@ -240,6 +266,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <script>
 let taskId=null,timer=null;
+/* 结果链接一律走独立窗口：不在 iframe 内跳转，关掉窗口后原页面原样保留。 */
+function popupLink(a){
+  const href=a.getAttribute("href")||"";
+  if(!href||href==="#")return false;
+  const w=window.open(href,"litradar_view","width=1040,height=880,menubar=no,toolbar=no,noopener");
+  if(w)w.focus();
+  return false;
+}
 const $=id=>document.getElementById(id);
 let CRED=null, DIMS=[], SCHEMA=null, TEAM=null, VERIFIED={}, STALE=[];
 let teamTimer=null, teamSeq=0, suggestTimer=null, suggestSeq=0;
@@ -835,9 +869,9 @@ function showResult(res){
   const src=(res.sources||[]).map(s=>s.label+" "+s.count).join(" · ");
   const modeLabel=res.proposal_mode==="intl"?"国际 Research Proposal":"国内九节";
   $("meta").textContent=`检索 ${res.found} 篇（${src||"Europe PMC"}） · 同域 ${res.kept??res.found} 篇 · 挡掉 ${res.dropped??0} 篇 · 全文 ${res.fetched} 篇 · 卡片 ${res.cards} 张 · 结构 ${modeLabel} · tokens ${res.tokens}`;
-  $("dlreport").href="/api/report?id="+taskId;
-  $("dlproposal").href="/api/proposal?id="+taskId;
-  $("dlmeta").href="/api/proposal.meta?id="+taskId;
+  $("dlreport").href="/api/view?kind=report&id="+taskId;
+  $("dlproposal").href="/api/view?kind=proposal&id="+taskId;
+  $("dlmeta").href="/api/view?kind=meta&id="+taskId;
   $("dlmeta").style.display=res.proposal_meta?"inline":"none";
   $("dldocx").href="/api/proposal.docx?id="+taskId;
   $("dldocx").style.display=res.proposal_docx?"inline":"none";
@@ -912,7 +946,7 @@ $("run").onclick=()=>{
     wet_lab:cond.wet,years:`${fy}-${ty}`,search_limit:+$("search").value,
     fetch_limit:+$("fetch").value,card_limit:+$("cards").value,model_name:$("model").value,
     proposal_mode:$("proposal_mode").value,
-    preview_docx:$("preview_docx").checked,
+    docx_style:$("docx_style").value,
     sources,oecd:$("oecd_sub").value,team_profile:teamProfile(),owner:$("owner").value};
   fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
     .then(r=>r.json()).then(d=>{taskId=d.id;timer=setInterval(poll,1200);poll();})
@@ -1004,6 +1038,33 @@ class Handler(BaseHTTPRequestHandler):
                           "elapsed": int(time.time() - task.get("t0", time.time())),
                           "step_age": int(time.time() - task.get("last", time.time()))})
             return
+        if route.path == "/api/view":
+            task_id = (query.get("id") or [""])[0]
+            kind = (query.get("kind") or ["report"])[0]
+            with LOCK:
+                task = TASKS.get(task_id)
+            result = (task or {}).get("result") or {}
+            if not result:
+                self._json({"error": "还没有结果"}, 404)
+                return
+            label = {"report": "证据简报", "proposal": "开题报告", "meta": "交接元数据"}.get(kind, "结果")
+            text = ""
+            if kind == "meta":
+                path = result.get("proposal_meta") or ""
+                if path and Path(path).exists():
+                    text = json.dumps(json.loads(Path(path).read_text(encoding="utf-8")),
+                                      ensure_ascii=False, indent=2)
+            else:
+                key = "proposal" if kind == "proposal" else "report"
+                path = result.get(key) or ""
+                if path and Path(path).exists():
+                    text = Path(path).read_text(encoding="utf-8")
+            if not text:
+                self._json({"error": "还没有" + label}, 404)
+                return
+            page = _VIEW_PAGE % (label, label, _html.escape(text))
+            self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+            return
         if route.path == "/api/report":
             task_id = (query.get("id") or [""])[0]
             with LOCK:
@@ -1065,13 +1126,15 @@ class Handler(BaseHTTPRequestHandler):
                 task = TASKS.get(task_id)
             path = (task or {}).get("result", {}).get("proposal_docx") if task else ""
             if not path or not Path(path).exists():
-                self._json({"error": "没有预览 Word 版（可能未装 python-docx 或未开启预览）"}, 404)
+                self._json({"error": "没有生成 Word：检查排版权限或选择“不出 Word”"}, 404)
                 return
             body = Path(path).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type",
                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-            self.send_header("Content-Disposition", 'attachment; filename="litradar-proposal.docx"')
+            self.send_header("Content-Disposition",
+                             "attachment; filename=\"litradar-proposal.docx\"; "
+                             "filename*=UTF-8''%E5%BC%80%E9%A2%98%E6%8A%A5%E5%91%8A.docx")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -1194,7 +1257,7 @@ class Handler(BaseHTTPRequestHandler):
                     team_profile=payload.get("team_profile") or team.defaults(),
                     owner=str(payload.get("owner") or ""),
                     proposal_mode=str(payload.get("proposal_mode") or "cn"),
-                    preview_docx=bool(payload.get("preview_docx")),
+                    docx_style=str(payload.get("docx_style") or "c"),
                     progress=progress,
                     note=note,
                 )

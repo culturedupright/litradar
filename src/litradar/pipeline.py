@@ -89,7 +89,7 @@ def run_pipeline(direction: str, *, platform: str = "不限", budget: str = "不
                  team_profile: dict | None = None,
                  owner: str = "",
                  proposal_mode: str = "cn",
-                 preview_docx: bool = False,
+                 docx_style: str = "c",
                  progress: Progress | None = None,
                  note: Note | None = None) -> dict:
     ensure_dirs()
@@ -194,9 +194,12 @@ def run_pipeline(direction: str, *, platform: str = "不限", budget: str = "不
             query=query, pico=pico, framework=framework)
         proposal_path = Path(package["markdown"])
         meta_path = Path(package["metadata"])
+        empty_style = (docx_style or "none").lower()
         docx_path = proposal.write_docx(
-            proposal_path, run_dir / "proposal.preview.docx", direction
-        ) if preview_docx else None
+            proposal_path, run_dir / "开题报告.docx", direction,
+            style=empty_style, author=owner or "",
+            student_id=str((team_profile or {}).get("student_id") or ""),
+        ) if empty_style in proposal.docx_styles() else None
         to_csv(conn, run_dir / "papers.csv", {d["id"] for d in decisions})
         (run_dir / "summary.json").write_text(
             json.dumps({"direction": direction, "query": query, "pico": pico,
@@ -331,9 +334,16 @@ def run_pipeline(direction: str, *, platform: str = "不限", budget: str = "不
         query=query, pico=pico, framework=framework)
     proposal_path = Path(package["markdown"])
     meta_path = Path(package["metadata"])
-    docx_path = proposal.write_docx(
-        proposal_path, run_dir / "proposal.preview.docx", direction
-    ) if preview_docx else None
+    style_key = (docx_style or "none").lower()
+    docx_path = None
+    if style_key in proposal.docx_styles():
+        _step(progress, "排正式 Word", f"按“{proposal.docx_styles()[style_key]}”出稿", 98)
+        _n(note, f"Word 排版：{proposal.docx_styles()[style_key]}")
+        docx_path = proposal.write_docx(
+            proposal_path, run_dir / "开题报告.docx", direction,
+            style=style_key, author=owner or "",
+            student_id=str((team_profile or {}).get("student_id") or ""),
+        )
     to_csv(conn, run_dir / "papers.csv", {d["id"] for d in decisions})
     (run_dir / "summary.json").write_text(
         json.dumps({"direction": direction, "platform": platform, "budget": budget,

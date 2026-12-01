@@ -134,14 +134,14 @@ def cmd_run(args: argparse.Namespace) -> int:
         oecd_code=args.oecd,
         team_profile=team.load(),
         proposal_mode=args.proposal_mode,
-        preview_docx=args.preview_docx,
+        docx_style=args.docx_style,
         progress=progress,
     )
     print(f"\n简报：{result['report']}")
     print(f"开题报告（{result.get('proposal_mode', 'cn')}）：{result['proposal']}")
     print(f"交接元数据：{result.get('proposal_meta', '')}")
     if result.get("proposal_docx"):
-        print(f"预览 Word（非正式排版）：{result['proposal_docx']}")
+        print(f"开题报告 Word：{result['proposal_docx']}")
     print(f"候选 {result['found']} 篇 / 同域 {result.get('kept', result['found'])} 篇"
           f" / 挡掉 {result.get('dropped', 0)} 篇"
           f" / 全文 {result['fetched']} 篇 / 卡片 {result['cards']} 张"
@@ -235,8 +235,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--oecd", default="", help="OECD 子类代码，如 2.5")
     p_run.add_argument("--proposal-mode", default="cn", choices=["cn", "intl"],
                        help="开题报告结构：cn=国内九节 / intl=国际 research proposal")
-    p_run.add_argument("--preview-docx", action="store_true",
-                       help="额外生成预览版 Word（正式排版交给下游 agent）")
+    p_run.add_argument("--docx-style", default="c", choices=["a", "b", "c", "d", "none"],
+                       help="开题报告 Word 排版：a=GB/T 7713.2 论文式 / b=学位论文式 / "
+                            "c=开题报告式 / d=国际 proposal 式 / none=不出 Word")
     p_run.set_defaults(func=cmd_run)
     _add_db(p_run)
 

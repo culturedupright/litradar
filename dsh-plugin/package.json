@@ -1,9 +1,10 @@
 {
   "name": "litradar-dsh-plugin",
-  "version": "0.14.0",
-  "description": "题眼 LitRadar：在 DeepSeek Harness 左侧栏挂载文献雷达面板，并自动托管本地引擎",
+  "version": "0.15.0",
+  "description": "题眼 LitRadar：在 DeepSeek Harness 左侧栏挂载文献雷达面板，自动拉起本地引擎，按四套规范直出开题报告 Word",
   "type": "module",
   "main": "lib/index.js",
+  "icon": "assets/icon-180.png",
   "exports": {
     ".": {
       "default": "./lib/index.js"
@@ -11,6 +12,7 @@
     "./client": {
       "default": "./lib/client.js"
     },
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "dsh": {
@@ -31,7 +33,30 @@
     "lib/index.js",
     "lib/client.js",
     "cordis.patch.yml",
+    "engine/litradar-engine.exe",
+    "assets/icon-180.png",
     "README.md"
   ],
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "literature",
+    "research",
+    "proposal"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/culturedupright/litradar.git",
+    "directory": "dsh-plugin"
+  },
+  "homepage": "https://github.com/culturedupright/litradar/tree/main/dsh-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/culturedupright/litradar/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "license": "MIT"
 }

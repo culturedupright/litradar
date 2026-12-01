@@ -57,11 +57,13 @@ function pythonPath() {
   return "python";
 }
 
-/** 安装器可以把引擎打成 litradar-engine.exe，装了它就不要求用户另装 Python。 */
+/** 引擎可执行文件：环境变量 → 安装器配置 → 包内 engine（市场安装走这条）→ 旧安装目录。 */
 function engineExecutable() {
   const candidates = [
     process.env.LITRADAR_ENGINE_EXE,
     config.engine_exe,
+    path.join(PKG_ROOT, "engine", "litradar-engine.exe"),
+    path.join(os.homedir(), "LitRadar", "litradar-engine.exe"),
   ].filter(Boolean);
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;

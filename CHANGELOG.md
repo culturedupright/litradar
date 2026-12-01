@@ -3,6 +3,26 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.15.0] - 2026-12-01
+
+### Added
+- `docx_render`：四套正式排版规范直出 Word——`a` GB/T 7713.2 学术论文式（五号宋体、三线表）、`b` 学位论文式（封面、左侧装订边 3 cm、页眉页码）、`c` 开题报告式（小四宋体、中文“一、（一）”层级、基本信息表）、`d` 国际 proposal 式（Times New Roman、英文页眉）
+- 页面新增“开题报告 Word 排版”下拉，支持四选一加“不出 Word”；CLI 增加 `--docx-style`
+- 结果区新增 `/api/view` 独立阅读页：证据简报、开题报告、交接元数据都在单独窗口打开，带关闭按钮
+
+### Changed
+- 去掉“生成预览 Word（非正式排版）”复选框与 `preview_docx` 参数；产物统一为 `开题报告.docx`，Metadata 交接说明同步改为“插件直接出正式版”
+- `python-docx` 从可选依赖提为必需依赖
+- 插件自带引擎：npm 包内新增 `engine/litradar-engine.exe`，`engineExecutable()` 优先取包内引擎，市场安装后无需另装 Python
+- 插件补齐 `repository`/`homepage`/`keywords`/`icon`/`engines`，版本 0.15.0
+
+### Removed
+- 一键安装器 `LitRadar-Setup-*.exe`、引擎 zip、安装/卸载 ps1 与对应文档；分发只剩“装插件”一条路
+- `%LOCALAPPDATA%\LitRadar\packages` 下 0.10–0.12 的历史 tgz
+
+### Notes
+- 市场收录条目：`dsh-plugin/marketplace/culturedupright__litradar--dsh-plugin.yml`
+
 ## [0.14.0] - 2026-11-29
 
 ### Added

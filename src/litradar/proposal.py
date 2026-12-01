@@ -583,8 +583,8 @@ def metadata(direction: str, summary: dict, cards: list[dict], audit: dict | Non
             "metadata": "proposal.meta.json",
             "sources_csv": "sources.csv",
             "assets_dir": "assets",
-            "preview_docx": "proposal.preview.docx",
-            "note": "正式 Word/PDF 由下游排版 agent 读取 Markdown + metadata 后生成；插件不负责正式版式。",
+            "docx": "开题报告.docx",
+            "note": "Word 由本插件按选定排版规范（A/B/C/D）直接生成，不需要再做二次排版。",
         },
     }
 
@@ -620,8 +620,7 @@ def write_sources_csv(path: Path, cards: list[dict]) -> Path:
     return path
 
 
-def write_package(run_dir: Path, direction: str, summary: dict, cards: list[dict],
-                  audit: dict | None, *, mode: str = MODE_CN, field_code: str = "",
+def write_package(run_dir: Path, direction: str, summary: dict, cards: list[dict],                  audit: dict | None, *, mode: str = MODE_CN, field_code: str = "",
                   platform: str = "不限", budget: str = "不限", period: str = "不限",
                   wet_lab: str = "接受", team_profile: dict | None = None,
                   owner: str = "", stats: list[dict] | None = None,
@@ -665,63 +664,26 @@ def write_markdown(path: Path, *args, **kwargs) -> Path:
     return path
 
 
-def write_docx(md_path: Path, docx_path: Path, title: str) -> Path | None:
-    """生成“预览版”Word；正式版式交给下游排版 agent，不追求排版质量。"""
+def docx_styles() -> dict[str, str]:
+    """可选 Word 排版规范：键用于参数，值用于界面显示。"""
+    from .docx_render import STYLE_CHOICES
+
+    return {key: label for key, label in STYLE_CHOICES}
+
+
+def write_docx(md_path: Path, docx_path: Path, title: str = "", *,
+               style: str = "c", author: str = "", student_id: str = "",
+               school: str = "", college: str = "", major: str = "",
+               subtitle: str = "") -> Path | None:
+    """按选定规范把 Markdown 渲染成正式 Word（A/B/C/D 四套版式）。"""
+    from . import docx_render
+
+    text = Path(md_path).read_text(encoding="utf-8")
     try:
-        from docx import Document
-        from docx.enum.text import WD_ALIGN_PARAGRAPH
-        from docx.shared import Pt
+        return docx_render.render(
+            text, Path(docx_path), style=style, title=title, author=author,
+            student_id=student_id, school=school, college=college, major=major,
+            subtitle=subtitle, base_dir=Path(md_path).parent,
+        )
     except ImportError:
         return None
-    text = md_path.read_text(encoding="utf-8")
-    doc = Document()
-    style = doc.styles["Normal"]
-    style.font.name = "宋体"
-    style.font.size = Pt(12)
-    style.paragraph_format.line_spacing = 1.5
-
-    for raw in text.splitlines():
-        line = raw.rstrip()
-        if not line or line == "---":
-            continue
-        if line.startswith("# "):
-            paragraph = doc.add_paragraph()
-            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run = paragraph.add_run(line[2:].strip())
-            run.bold = True
-            run.font.size = Pt(18)
-            continue
-        if line.startswith("## "):
-            paragraph = doc.add_paragraph()
-            run = paragraph.add_run(line[3:].strip())
-            run.bold = True
-            run.font.size = Pt(15)
-            continue
-        if line.startswith("### "):
-            paragraph = doc.add_paragraph()
-            run = paragraph.add_run(line[4:].strip())
-            run.bold = True
-            run.font.size = Pt(13)
-            continue
-        if line.startswith("|"):
-            cells = [c.strip() for c in line.strip("|").split("|")]
-            if all(re.fullmatch(r"[-: ]*", c or "") for c in cells):
-                continue
-            table = getattr(doc, "_last_table", None)
-            if table is None:
-                table = doc.add_table(rows=0, cols=len(cells))
-                table.style = "Table Grid"
-                doc._last_table = table  # type: ignore[attr-defined]
-            row = table.add_row().cells
-            for idx, cell in enumerate(cells[:len(row)]):
-                row[idx].text = cell
-            continue
-        doc._last_table = None  # type: ignore[attr-defined]
-        if line.startswith("- ") or re.match(r"^\d+\.\s", line):
-            paragraph = doc.add_paragraph(line.lstrip("- ").strip(), style="List Bullet")
-            paragraph.paragraph_format.line_spacing = 1.5
-            continue
-        clean = line.replace("**", "")
-        doc.add_paragraph(clean)
-    doc.save(docx_path)
-    return docx_path
