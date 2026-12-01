@@ -73,5 +73,5 @@ src/litradar/
 
 docs/proposal_formats.md  # 双模式与交接契约
 dsh-plugin/               # DSH 插件（Host + Client 两半）
-packaging/                # 安装器与发布脚本
+packaging/                # 引擎打包入口（PyInstaller）
 ```

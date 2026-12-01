@@ -137,29 +137,33 @@ LitRadar 把这几件事做成一条流水线，每条结论都要求带证据�
 
 ## 安装
 
-> 源码与安装包均为 `v0.14.0`。Windows 一键安装器、DSH 插件包、引擎包与 GitHub Release 已按 0.14.0 发布。0.14.0 只动本地库这一层（导入模板 20 列、平台层级四档归并、别名收口），引擎运行逻辑与 0.13.0 一致。
+> 当前版本 `v0.15.0`，只以 DSH 插件形式分发。插件包里自带 `litradar-engine.exe`，装完即用，不需要另装 Python；一键安装器和 `install.ps1` 已全部移除。
 
-### 方式一：Windows 一键安装器（推荐）
+### 方式一：从插件市场安装（推荐）
 
-到 [Releases](../../releases) 下载 `LitRadar-Setup-0.13.0.exe`，双击即可：
+在 DeepSeek Harness 的插件市场搜 **LitRadar**，点安装即可。等效命令行：
 
-- 自动识别 `%USERPROFILE%\.dsh\profiles\desktop` 和 `web`；
-- 内置独立引擎 `litradar-engine.exe`，不要求用户先装 Python；
-- 写入 DSH 插件、`~/.litradar-suite/config.json` 和开始菜单快捷方式；
-- 完成后完全退出并重开 DeepSeek Harness，左侧栏「新会话」下面出现「题眼 LitRadar」。
-
-安装器未做代码签名，首次运行可能出现 Windows SmartScreen「未知发布者」提示，点“更多信息 → 仍要运行”即可。
-
-### 方式二：手动装成 DSH 插件
-
-到 [Releases](../../releases) 下载 `litradar-dsh-plugin-0.13.0.tgz`、`litradar-engine.zip`、`install.ps1`、`uninstall.ps1`，放同一目录，在 PowerShell 里：
-
-```powershell
-.\install.ps1 -Profile both      # web + 桌面版都装
-.\uninstall.ps1 -Profile both    # 卸载
+```bash
+dsh plugin add litradar-dsh-plugin
 ```
 
-细节见 [`packaging/安装与卸载.md`](packaging/安装与卸载.md)。装好后 DSH 左侧栏「新会话」下面有「题眼 LitRadar」。
+装完完全退出并重开 DeepSeek Harness，左侧栏「新会话」下面出现「题眼 LitRadar」。
+
+### 方式二：从 Release 装本地包
+
+到 [Releases](../../releases) 下载 `litradar-dsh-plugin-0.15.0.tgz`，在 PowerShell 里：
+
+```powershell
+dsh plugin add .\litradar-dsh-plugin-0.15.0.tgz
+```
+
+卸载：
+
+```powershell
+dsh plugin remove litradar-dsh-plugin
+```
+
+插件自带的引擎已经在包里，不需要另外下载引擎或解压；`litradar-engine.exe` 单独挂在 Release 上只是为了排查问题时能直接双击试。
 
 ### 方式三：只在本机跑引擎（开发用）
 
@@ -234,7 +238,7 @@ Windows 下可直接用仓库根目录的 `litradar.cmd`（走系统 Python，�
 ```
 src/litradar/      # 引擎：检索、全文、卡片、聚合、简报、Web、模型发现
 dsh-plugin/        # DSH 插件包（宿主侧 + 客户端侧）
-packaging/         # install.ps1 / uninstall.ps1 / 安装与卸载.md
+packaging/         # 引擎打包入口（PyInstaller）
 scripts/pack.ps1   # 打 dist/ 分发包
 tests/             # 离线单测，不依赖网络
 docs/              # 架构与插件说明

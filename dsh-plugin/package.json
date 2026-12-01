@@ -35,7 +35,8 @@
     "cordis.patch.yml",
     "engine/litradar-engine.exe",
     "assets/icon-180.png",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "keywords": [
     "deepseek",
@@ -44,7 +45,8 @@
     "dsh-plugin",
     "literature",
     "research",
-    "proposal"
+    "proposal",
+    "literature-review"
   ],
   "repository": {
     "type": "git",
@@ -55,8 +57,15 @@
   "bugs": {
     "url": "https://github.com/culturedupright/litradar/issues"
   },
+  "author": {
+    "name": "culturedupright",
+    "url": "https://github.com/culturedupright"
+  },
   "engines": {
     "node": ">=20"
   },
+  "os": [
+    "win32"
+  ],
   "license": "MIT"
 }
