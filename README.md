@@ -1,10 +1,22 @@
 # LitRadar · 题眼
 
+[![License](https://img.shields.io/badge/license-MIT-2f6f4f)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.15.0-2f6f4f)](CHANGELOG.md)
+[![DSH Plugin](https://img.shields.io/badge/DeepSeek%20Harness-plugin-2f6f4f)](dsh-plugin/)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-555)](#环境要求)
+
 > 从一个研究方向，到一套能开题的证据包。
 
 输入一句话方向（可选平台、预算、周期），输出六件东西：领域全景、证据矩阵、单篇卡片、图表复刻清单、方向候选、开题卡。
 
+```
+dsh plugin add litradar-dsh-plugin
+```
+
+装完重开 DeepSeek Harness，左侧栏出现「题眼 LitRadar」。插件自带 Windows 引擎，不需要另装 Python。详细安装与卸载见[安装](#安装)。
+
 **当前状态：`v0.15.0`（标准 DSH 插件）。** 插件自带 Windows 引擎，`dsh plugin add litradar-dsh-plugin` 装完即用，不需要另装 Python，也不再提供一键安装器。整条流水线仍是：OECD 学科口径 → 多源检索（13 个源，按权威程度排序）→ 相关性闸门 → 抓 OA 全文/图注 → 抽结构化卡片 → 引文校验 → 跨文献聚合 → 双模式开题报告（国内九节 / 国际 research proposal）→ 证据简报。v0.15.0 把开题报告从“预览 Word”改成正式出品：四套排版规范（GB/T 7713.2 学术论文式、学位论文式、开题报告式、国际 proposal 式）任选，直接生成可提交的 `开题报告.docx`；结果区的简报、报告、元数据改为独立窗口打开，不再覆盖面板。v0.14.0 扩了本地库导入模板（10 列 → 20 列，平台层级归并四档，别名只留真异名，见 `docs/本地库导入模板.md`）。
+
 
 一次真实运行（忆阻器类脑神经网络，`v0.6.0`）：候选 20 篇 → 同域 20 篇 → 全文 4 篇 → 卡片 3 张（PSPP 口径）→ 聚合 3 张 → 45,482 tokens → 45.8 KB 六件套简报，农业类干扰词出现 0 次。
 
@@ -134,6 +146,15 @@ LitRadar 把这几件事做成一条流水线，每条结论都要求带证据�
 - 仓库只放代码、测试与文档，不放运行产物。
 - 运行产物（`runs/`、`fulltext/`、`data/`）走 `LITRADAR_HOME`，默认 `~/.litradar`，与仓库分开。
 - 需要给人看的成品（正式 Word/PDF 开题报告、PPT、产品简介）放到指定的工作目录，仓库里不留副本。
+
+## 环境要求
+
+| 项 | 要求 |
+|---|---|
+| 系统 | Windows 10 / 11（引擎是 Windows 可执行文件） |
+| DeepSeek Harness | 0.1.5-rc 或更高 |
+| Node | 20 以上（DSH 自带） |
+| Python | 装插件不需要；只有源码开发要 3.11+ |
 
 ## 安装
 
