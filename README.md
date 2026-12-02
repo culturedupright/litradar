@@ -1,7 +1,7 @@
 # LitRadar · 题眼
 
 [![License](https://img.shields.io/badge/license-MIT-2f6f4f)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.15.0-2f6f4f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.15.1-2f6f4f)](CHANGELOG.md)
 [![DSH Plugin](https://img.shields.io/badge/DeepSeek%20Harness-plugin-2f6f4f)](dsh-plugin/)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-555)](#环境要求)
 
@@ -15,7 +15,7 @@ dsh plugin add litradar-dsh-plugin
 
 装完重开 DeepSeek Harness，左侧栏出现「题眼 LitRadar」。插件自带 Windows 引擎，不需要另装 Python。详细安装与卸载见[安装](#安装)。
 
-**当前状态：`v0.15.0`（标准 DSH 插件）。** 插件自带 Windows 引擎，`dsh plugin add litradar-dsh-plugin` 装完即用，不需要另装 Python，也不再提供一键安装器。整条流水线仍是：OECD 学科口径 → 多源检索（13 个源，按权威程度排序）→ 相关性闸门 → 抓 OA 全文/图注 → 抽结构化卡片 → 引文校验 → 跨文献聚合 → 双模式开题报告（国内九节 / 国际 research proposal）→ 证据简报。v0.15.0 把开题报告从“预览 Word”改成正式出品：四套排版规范（GB/T 7713.2 学术论文式、学位论文式、开题报告式、国际 proposal 式）任选，直接生成可提交的 `开题报告.docx`；结果区的简报、报告、元数据改为独立窗口打开，不再覆盖面板。v0.14.0 扩了本地库导入模板（10 列 → 20 列，平台层级归并四档，别名只留真异名，见 `docs/本地库导入模板.md`）。
+**当前状态：`v0.15.1`（标准 DSH 插件，已上架插件市场）。** 市场搜 LitRadar 即可安装，插件自带 Windows 引擎，`dsh plugin add litradar-dsh-plugin` 装完即用，不需要另装 Python，也不再提供一键安装器。整条流水线仍是：OECD 学科口径 → 多源检索（13 个源，按权威程度排序）→ 相关性闸门 → 抓 OA 全文/图注 → 抽结构化卡片 → 引文校验 → 跨文献聚合 → 双模式开题报告（国内九节 / 国际 research proposal）→ 证据简报。v0.15.0 把开题报告从“预览 Word”改成正式出品：四套排版规范（GB/T 7713.2 学术论文式、学位论文式、开题报告式、国际 proposal 式）任选，直接生成可提交的 `开题报告.docx`；结果区的简报、报告、元数据改为独立窗口打开，不再覆盖面板。v0.15.1 修了两处：引擎查找顺序改为“环境变量 → 包内引擎 → 旧配置 → 旧安装目录”，不再被历史安装器残留顶掉；引擎构建补回主包，启动不再报模块缺失。v0.14.0 扩了本地库导入模板（10 列 → 20 列，平台层级归并四档，别名只留真异名，见 `docs/本地库导入模板.md`）。
 
 
 一次真实运行（忆阻器类脑神经网络，`v0.6.0`）：候选 20 篇 → 同域 20 篇 → 全文 4 篇 → 卡片 3 张（PSPP 口径）→ 聚合 3 张 → 45,482 tokens → 45.8 KB 六件套简报，农业类干扰词出现 0 次。
@@ -110,7 +110,7 @@ LitRadar 把这几件事做成一条流水线，每条结论都要求带证据�
 - `proposal.meta.json`：文档类型、模式、语言、章节顺序、引用格式、字数说明、证据统计、内容哈希、交接文件名；
 - `sources.csv`：引文索引，`C1` 对应正文与证据卡；
 - `assets/`：论文原图、复刻图、流程图放这里，用相对路径引用；
-- `proposal.preview.docx`：可选，只有勾选“生成预览 Word”时才出，明确是预览版，不是正式排版。
+- `开题报告.docx`：按 `--docx-style` 出的正式 Word（`a` GB/T 7713.2 学术论文式、`b` 学位论文式、`c` 开题报告式、`d` 国际 proposal 式；`none` 不出）。
 
 两种结构：
 
@@ -158,7 +158,7 @@ LitRadar 把这几件事做成一条流水线，每条结论都要求带证据�
 
 ## 安装
 
-> 当前版本 `v0.15.0`，只以 DSH 插件形式分发。插件包里自带 `litradar-engine.exe`，装完即用，不需要另装 Python；一键安装器和 `install.ps1` 已全部移除。
+> 当前版本 `v0.15.1`，只以 DSH 插件形式分发，已收录于插件市场。插件包里自带 `litradar-engine.exe`，装完即用，不需要另装 Python；一键安装器和 `install.ps1` 已全部移除。
 
 ### 方式一：从插件市场安装（推荐）
 
@@ -172,10 +172,10 @@ dsh plugin add litradar-dsh-plugin
 
 ### 方式二：从 Release 装本地包
 
-到 [Releases](../../releases) 下载 `litradar-dsh-plugin-0.15.0.tgz`，在 PowerShell 里：
+到 [Releases](../../releases) 下载 `litradar-dsh-plugin-0.15.1.tgz`，在 PowerShell 里：
 
 ```powershell
-dsh plugin add .\litradar-dsh-plugin-0.15.0.tgz
+dsh plugin add .\litradar-dsh-plugin-0.15.1.tgz
 ```
 
 卸载：
@@ -201,8 +201,8 @@ dsh plugin remove litradar-dsh-plugin
 # 一条命令跑完整流水线：规划检索式 → 检索 → 抓全文 → 抽卡片 → 聚合 → 写简报
 litradar run --direction "香豆素如何塑造植物根际微生物组" --search-limit 40 --card-limit 8
 
-# 国际 research proposal 结构；需要预览 Word 时加 --preview-docx
-litradar run --direction "香豆素如何塑造植物根际微生物组" --proposal-mode intl --preview-docx
+# 国际 research proposal 结构，Word 用国际 proposal 排版
+litradar run --direction "香豆素如何塑造植物根际微生物组" --proposal-mode intl --docx-style d
 
 # 产物在 $LITRADAR_HOME/runs/<时间戳>/：proposal.md、proposal.meta.json、sources.csv、assets/、report.md、papers.csv、summary.json
 
@@ -237,7 +237,9 @@ Windows 下可直接用仓库根目录的 `litradar.cmd`（走系统 Python，�
 
 ## 数据与边界
 
-- 只检索 **Europe PMC / PMC 开放获取** 英文文献；中文库没有公开接口，不在 MVP 范围。
+- 13 个源可勾选；能直接检索的（Europe PMC、PubMed、Crossref、OpenAlex、Semantic Scholar、arXiv）装完即用，WOS / Scopus 需机构 API Key。
+- 中文库（CNKI、万方、维普、CSCD、CSSCI）没有公开检索接口，只提供入口与题录核对，不模拟登录、不绕付费墙。
+- 全文只有 PMC 系能给；其它源命中的条目出摘要级卡片并标注“仅摘要”。
 - 卡片必须带证据定位；没有就标“待核”。
 - 不生成不存在的文献、数据、图。
 - 只给图表复刻方案，不生成成品图。
@@ -252,7 +254,12 @@ Windows 下可直接用仓库根目录的 `litradar.cmd`（走系统 Python，�
 | v0.3.0 | 结构化卡片抽取、领域聚合、六件套简报、本地 Web 界面、DSH 插件 | ✅ |
 | v0.4.0 | DSH 模型自动发现 + provider 路由、可分发包（tgz + 引擎 zip + 安装/卸载脚本） | ✅ |
 | v0.5.0 | 进度面板实时活动日志与心跳、重试可见、输入框示例中性化、年份改起止日期选择器 | ✅ |
-| 下一步 | 并行抓取、图表复刻清单自动生成、中文库接入 | 计划中 |
+| v0.6.0—v0.12.0 | 全学科卡片范式（PICO / PSPP / RDVM / PMEP / TCIA）、相关性闸门与检索体检、13 个检索源、研究单元双线（全球 ROR / 国内本地库）、研究群五维画像 | ✅ |
+| v0.13.0 | 中文库入口与题录核对、WOS/Scopus Key 管理、`LITRADAR_HOME` 运行数据分离、DSH 插件成形 | ✅ |
+| v0.14.0 | 本地库导入模板扩到 20 列、平台层级归并四档 | ✅ |
+| v0.15.0 | 四套正式 Word 排版、结果独立阅读窗、插件自带引擎、上架插件市场、安装器全部下架 | ✅ |
+| v0.15.1 | 引擎查找顺序改为包内优先，修引擎构建缺包 | ✅ |
+| 下一步 | 并行抓取、图表复刻清单自动生成、中文库批量题录导入 | 计划中 |
 
 ## 仓库结构
 
